@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Untuk Cayangku Chanas Tasya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b0c0d;
+      --bg-warm: #121110;
+      --ink-primary: #f2eee6;
+      --ink-muted: rgba(242, 238, 230, 0.58);
+      --ink-subtle: rgba(242, 238, 230, 0.28);
+      --accent-gold: #d6bc8b;
+      --accent-pine: #2a3b34;
+      --line-soft: rgba(242, 238, 230, 0.12);
+      --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--ink-primary);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Fullscreen video-card stage */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse 75% 60% at 50% 42%, rgba(44, 38, 30, 0.42) 0%, rgba(11, 12, 13, 0) 70%),
+        radial-gradient(circle at 80% 85%, rgba(30, 44, 38, 0.28) 0%, rgba(11, 12, 13, 0) 55%),
+        var(--bg-deep);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Ambient motion-blurred snow & bokeh canvas */
+    #ambientCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Subtle film vignette */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at center, transparent 48%, rgba(4, 5, 6, 0.68) 100%);
+    }
+
+    /* Ultra-subtle animated film grain */
+    .grain {
+      position: absolute;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainShift 8s steps(10) infinite;
+    }
+
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-2%, 1%); }
+      40% { transform: translate(1%, -2%); }
+      60% { transform: translate(-1%, 2%); }
+      80% { transform: translate(2%, -1%); }
+    }
+
+    /* Top subtle header bar */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(18px, 3.5vw, 32px) clamp(20px, 4.5vw, 44px);
+      pointer-events: none;
+    }
+
+    .top-label {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      font-weight: 400;
+      transition: opacity 0.6s ease;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--line-soft);
+      background: rgba(18, 18, 20, 0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .icon-btn:hover {
+      color: var(--ink-primary);
+      border-color: rgba(242, 238, 230, 0.32);
+      background: rgba(28, 28, 30, 0.65);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main scene viewport with SVG motion blur filter target */
+    .scene-viewport {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 720px;
+      padding: 0 clamp(24px, 6vw, 56px);
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .scene-card {
+      width: 100%;
+      will-change: transform, opacity, filter;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .scene-kicker {
+      font-family: var(--sans);
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      opacity: 0.85;
+      margin-bottom: 22px;
+      font-weight: 400;
+    }
+
+    .scene-title {
+      font-family: var(--serif);
+      font-size: clamp(2.15rem, 5.8vw, 3.85rem);
+      font-weight: 400;
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      margin-bottom: 22px;
+    }
+
+    .scene-title em {
+      font-style: italic;
+      color: var(--accent-gold);
+    }
+
+    .scene-body {
+      font-family: var(--sans);
+      font-size: clamp(0.95rem, 2.1vw, 1.08rem);
+      line-height: 1.8;
+      font-weight: 300;
+      color: var(--ink-muted);
+      max-width: 520px;
+      margin: 0 auto;
+      letter-spacing: 0.005em;
+    }
+
+    /* Hairline ornament */
+    .hairline {
+      width: 36px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      margin: 26px auto;
+      opacity: 0.55;
+    }
+
+    /* Primary minimalist pill button */
+    .pill-btn {
+      margin-top: 34px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(214, 188, 139, 0.38);
+      background: rgba(214, 188, 139, 0.08);
+      color: var(--ink-primary);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: background 0.35s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(214, 188, 139, 0.16);
+      border-color: rgba(214, 188, 139, 0.68);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-btn svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+    }
+
+    .pill-btn.secondary {
+      border-color: var(--line-soft);
+      background: transparent;
+      color: var(--ink-muted);
+      padding: 11px 22px;
+      font-size: 12px;
+    }
+
+    .pill-btn.secondary:hover {
+      color: var(--ink-primary);
+      border-color: rgba(242, 238, 230, 0.35);
+      background: rgba(242, 238, 230, 0.05);
+    }
+
+    .closing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .closing-actions .pill-btn {
+      margin-top: 0;
+    }
+
+    .peace-note {
+      margin-top: 22px;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--accent-gold);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      min-height: 28px;
+    }
+
+    .peace-note.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bottom minimalist video player controls */
+    .player-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: clamp(18px, 3.5vw, 30px) clamp(20px, 4.5vw, 44px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .player-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .segment-btn {
+      position: relative;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .segment-track {
+      width: 100%;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(242, 238, 230, 0.16);
+      overflow: hidden;
+      transition: height 0.25s ease, background 0.25s ease;
+    }
+
+    .segment-btn:hover .segment-track {
+      height: 3px;
+      background: rgba(242, 238, 230, 0.28);
+    }
+
+    .segment-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent-gold);
+      border-radius: 2px;
+      will-change: width;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-readout {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--ink-subtle);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Click zones for prev/next like a clean reel/card */
+    .tap-hint {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--ink-subtle);
+    }
+
+    /* Hidden SVG filter definitions for true directional motion blur */
+    .svg-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 520px) {
+      .tap-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Directional Motion Blur SVG Filter -->
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <filter id="motionBlurFilter" x="-20%" y="-40%" width="140%" height="180%">
+        <feGaussianBlur id="motionBlurNode" in="SourceGraphic" stdDeviation="0 0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <main class="stage" id="stage">
+    <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <div class="top-label" id="topLabel">Desember 2026</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="soundToggle" type="button" aria-label="Suara latar" title="Suara latar">
+          <svg id="soundIconOn" viewBox="0 0 24 24" style="display:none;">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" viewBox="0 0 24 24">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="scene-viewport" aria-live="polite">
+      <div class="scene-card" id="sceneCard" style="filter: url(#motionBlurFilter);">
+        <!-- Rendered dynamically by script -->
+      </div>
+    </section>
+
+    <footer class="player-bar" id="playerBar">
+      <div class="segments" id="segments" role="tablist" aria-label="Bagian kartu">
+        <button class="segment-btn" data-index="0" type="button" aria-label="Bagian 1"><span class="segment-track"><span class="segment-fill"></span></span></button>
+        <button class="segment-btn" data-index="1" type="button" aria-label="Bagian 2"><span class="segment-track"><span class="segment-fill"></span></span></button>
+        <button class="segment-btn" data-index="2" type="button" aria-label="Bagian 3"><span class="segment-track"><span class="segment-fill"></span></span></button>
+        <button class="segment-btn" data-index="3" type="button" aria-label="Bagian 4"><span class="segment-track"><span class="segment-fill"></span></span></button>
+      </div>
+      <div class="controls-row">
+        <div class="controls-group">
+          <button class="icon-btn" id="prevBtn" type="button" aria-label="Sebelumnya" title="Sebelumnya">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button class="icon-btn" id="playPauseBtn" type="button" aria-label="Putar atau jeda" title="Putar / Jeda">
+            <svg id="pauseIcon" viewBox="0 0 24 24">
+              <line x1="9" y1="6" x2="9" y2="18"></line>
+              <line x1="15" y1="6" x2="15" y2="18"></line>
+            </svg>
+            <svg id="playIcon" viewBox="0 0 24 24" style="display:none;">
+              <polygon points="8 5 19 12 8 19 8 5" fill="currentColor" stroke="none"></polygon>
+            </svg>
+          </button>
+          <button class="icon-btn" id="nextBtn" type="button" aria-label="Berikutnya" title="Berikutnya">
+            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        
+        <div class="time-readout" id="sceneCounter">01 / 04</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      // --- Scenes (simple, sincere, uncluttered) ---
+      const scenes = [
+        {
+          kicker: '',
+          title: 'Hai, <em>Cayangku Chanas Tasya</em>.',
+          body: 'Ada beberapa hal yang ingin saya sampaikan pelan-pelan.',
+          duration: 5600
+        },
+        {
+          kicker: '',
+          title: 'Saya mau minta maaf.',
+          body: 'Untuk kata-kata yang kurang tepat, sikap yang sempat melukai, atau hal-hal yang mungkin pernah bikin kamu kecewa.',
+          duration: 7000
+        },
+        {
+          kicker: '',
+          title: 'Semoga semuanya<br/>terasa lebih <em>ringan</em>.',
+          body: 'Saya sungguh menghargai setiap waktu yang pernah ada, dan berharap kita bisa melangkah ke depan dengan hati yang lebih tenang.',
+          duration: 6800
+        },
+        {
+          kicker: '',
+          title: 'Semoga harimu selalu <em>hangat</em>.',
+          body: 'Terima kasih sudah mau membacanya sampai selesai.',
+          duration: 999999,
+          isFinal: true
+        }
+      ];
+
+      // --- State ---
+      let started = false;
+      let currentIndex = -1;
+      let isPlaying = false;
+      let isTransitioning = false;
+      let sceneElapsed = 0;
+      let lastFrameTime = performance.now();
+      let peaceAccepted = false;
+
+      // --- DOM ---
+      const stage = document.getElementById('stage');
+      const sceneCard = document.getElementById('sceneCard');
+      const motionBlurNode = document.getElementById('motionBlurNode');
+      const playerBar = document.getElementById('playerBar');
+      const sceneCounter = document.getElementById('sceneCounter');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const soundToggle = document.getElementById('soundToggle');
+      const soundIconOn = document.getElementById('soundIconOn');
+      const soundIconOff = document.getElementById('soundIconOff');
+      const segmentBtns = Array.from(document.querySelectorAll('.segment-btn'));
+      const segmentFills = segmentBtns.map(b => b.querySelector('.segment-fill'));
+
+      // --- Gentle Ambient Audio (Web Audio API, soft warm Rhodes-like chords) ---
+      let audioCtx = null;
+      let masterGain = null;
+      let soundEnabled = false;
+      let chordTimer = null;
+      let chordStep = 0;
+
+      // Warm, quiet winter progression (Fmaj7 -> Dm9 -> Bbmaj7 -> C6add9)
+      const chords = [
+        [174.61, 220.00, 261.63, 329.63],
+        [146.83, 220.00, 261.63, 329.63],
+        [116.54, 174.61, 220.00, 293.66],
+        [130.81, 196.00, 220.00, 293.66]
+      ];
+
+      function initAudio() {
+        if (audioCtx) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 900;
+
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        audioCtx._warmFilter = filter;
+      }
+
+      function playChord(freqs) {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const noteGain = audioCtx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+
+          const peak = idx === 0 ? 0.055 : 0.026;
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.exponentialRampToValueAtTime(peak, now + 1.1);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+
+          osc.connect(noteGain);
+          noteGain.connect(audioCtx._warmFilter);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + 5.4);
+        });
+      }
+
+      function startSoundLoop() {
+        if (chordTimer) clearInterval(chordTimer);
+        playChord(chords[chordStep % chords.length]);
+        chordStep++;
+        chordTimer = setInterval(() => {
+          if (soundEnabled) {
+            playChord(chords[chordStep % chords.length]);
+            chordStep++;
+          }
+        }, 4800);
+      }
+
+      function setSound(on) {
+        initAudio();
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        soundEnabled = on;
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(on ? 0.7 : 0.0001, now, 0.35);
+        soundIconOn.style.display = on ? 'block' : 'none';
+        soundIconOff.style.display = on ? 'none' : 'block';
+        if (on && !chordTimer) {
+          startSoundLoop();
+        }
+      }
+
+      function playSoftChime() {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          g.gain.setValueAtTime(0.0001, now + i * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.04, now + i * 0.12 + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 2.4);
+          osc.connect(g);
+          g.connect(audioCtx._warmFilter);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 2.5);
+        });
+      }
+
+      // --- Canvas Ambient Snow & Bokeh with Real Motion-Blur Streaks ---
+      const canvas = document.getElementById('ambientCanvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let particles = [];
+      let windTargetX = 0;
+      let windX = 0;
+      let cameraImpulseY = 0;
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (particles.length === 0) initParticles();
+      }
+
+      function createParticle(randomY = true) {
+        const depth = Math.random(); // 0 = far, 1 = near
+        return {
+          x: Math.random() * width,
+          y: randomY ? Math.random() * height : -20,
+          vx: (Math.random() - 0.5) * 0.25,
+          vy: 0.25 + depth * 0.65,
+          size: 0.9 + depth * 2.4,
+          depth,
+          alpha: 0.12 + depth * 0.42,
+          warm: Math.random() < 0.28,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function initParticles() {
+        const count = Math.min(72, Math.max(36, Math.floor((width * height) / 22000)));
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push(createParticle(true));
+        }
+      }
+
+      function burstWarmGlow() {
+        for (let i = 0; i < 24; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.4 + Math.random() * 3.8;
+          particles.push({
+            x: width * 0.5,
+            y: height * 0.52,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            size: 1.5 + Math.random() * 2.2,
+            depth: 0.85,
+            alpha: 0.72,
+            warm: true,
+            phase: Math.random() * Math.PI * 2,
+            ephemeral: true,
+            life: 1
+          });
+        }
+      }
+
+      function updateAndDrawParticles(dt) {
+        ctx.clearRect(0, 0, width, height);
+        const dtScale = Math.min(dt / 16.67, 2.5);
+
+        windX += (windTargetX - windX) * 0.04 * dtScale;
+        cameraImpulseY *= Math.pow(0.88, dtScale);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          const prevX = p.x;
+          const prevY = p.y;
+
+          p.phase += 0.012 * dtScale;
+          const sway = Math.sin(p.phase) * (0.18 + p.depth * 0.25);
+
+          if (p.ephemeral) {
+            p.vx *= Math.pow(0.95, dtScale);
+            p.vy = p.vy * Math.pow(0.95, dtScale) + 0.02 * dtScale;
+            p.x += p.vx * dtScale;
+            p.y += p.vy * dtScale;
+            p.life -= 0.012 * dtScale;
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+          } else {
+            p.x += (p.vx + sway + windX * (0.4 + p.depth * 1.1)) * dtScale;
+            p.y += (p.vy + cameraImpulseY * (0.5 + p.depth * 1.3)) * dtScale;
+
+            if (p.y > height + 30) {
+              p.y = -20;
+              p.x = Math.random() * width;
+            } else if (p.y < -40) {
+              p.y = height + 20;
+              p.x = Math.random() * width;
+            }
+            if (p.x > width + 30) p.x = -20;
+            if (p.x < -30) p.x = width + 20;
+          }
+
+          const dx = p.x - prevX;
+          const dy = p.y - prevY;
+          const speed = Math.hypot(dx, dy);
+          const curAlpha = p.ephemeral ? p.alpha * p.life : p.alpha;
+          const color = p.warm ? `rgba(214, 188, 139, ${curAlpha})` : `rgba(242, 238, 230, ${curAlpha})`;
+
+          // Draw real directional motion-blur streak when moving fast
+          if (speed > 1.2) {
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = p.size;
+            ctx.lineCap = 'round';
+            ctx.moveTo(p.x - dx * 2.2, p.y - dy * 2.2);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.fillStyle = color;
+            ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      // --- Motion-Blur Driven Scene Transitions ---
+      // Uses velocity of cubic easing to dynamically drive SVG feGaussianBlur stdDeviation
+      function easeOutQuint(t) {
+        return 1 - Math.pow(1 - t, 5);
+      }
+
+      function easeInCubic(t) {
+        return t * t * t;
+      }
+
+      let activeTransitionRAF = null;
+
+      function animateMotion(duration, onStep) {
+        return new Promise(resolve => {
+          if (activeTransitionRAF) cancelAnimationFrame(activeTransitionRAF);
+          const start = performance.now();
+          function frame(now) {
+            const raw = Math.min(1, (now - start) / duration);
+            onStep(raw);
+            if (raw < 1) {
+              activeTransitionRAF = requestAnimationFrame(frame);
+            } else {
+              activeTransitionRAF = null;
+              resolve();
+            }
+          }
+          activeTransitionRAF = requestAnimationFrame(frame);
+        });
+      }
+
+      function setCardTransform(y, opacity, blurY) {
+        sceneCard.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+        sceneCard.style.opacity = opacity.toFixed(3);
+        const clampedBlur = Math.max(0, blurY);
+        if (clampedBlur < 0.08) {
+          motionBlurNode.setAttribute('stdDeviation', '0 0');
+        } else {
+          motionBlurNode.setAttribute('stdDeviation', `0 ${clampedBlur.toFixed(2)}`);
+        }
+      }
+
+      function renderCoverMarkup() {
+        sceneCard.innerHTML = `
+          <h1 class="scene-title">Untuk <em>Cayangku Chanas Tasya</em></h1>
+          <div class="hairline"></div>
+          <p class="scene-body">Ada sedikit hal yang ingin saya sampaikan.</p>
+          <button class="pill-btn" id="startBtn" type="button">
+            <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <span>Buka</span>
+          </button>
+        `;
+        const startBtn = document.getElementById('startBtn');
+        startBtn.addEventListener('click', () => {
+          started = true;
+          isPlaying = true;
+          updatePlayPauseUI();
+          playerBar.classList.add('visible');
+          setSound(true);
+          goToScene(0, 1);
+        });
+      }
+
+      function renderSceneMarkup(index) {
+        const s = scenes[index];
+        let extra = '';
+        if (s.isFinal) {
+          extra = `
+            <div class="closing-actions">
+              <button class="pill-btn" id="peaceBtn" type="button">
+                <span>${peaceAccepted ? 'Terkirim' : 'Kirim Senyum'}</span>
+              </button>
+              <button class="pill-btn secondary" id="replayBtn" type="button">Putar Ulang</button>
+            </div>
+            <div class="peace-note ${peaceAccepted ? 'visible' : ''}" id="peaceNote">
+              Terima kasih, Cayangku Chanas Tasya. Semoga harimu selalu tenang.
+            </div>
+          `;
+        }
+        sceneCard.innerHTML = `
+          ${s.kicker ? `<div class="scene-kicker">${s.kicker}</div>` : ''}
+          <h2 class="scene-title">${s.title}</h2>
+          <div class="hairline"></div>
+          <p class="scene-body">${s.body}</p>
+          ${extra}
+        `;
+
+        if (s.isFinal) {
+          const peaceBtn = document.getElementById('peaceBtn');
+          const peaceNote = document.getElementById('peaceNote');
+          const replayBtn = document.getElementById('replayBtn');
+
+          peaceBtn.addEventListener('click', () => {
+            peaceAccepted = true;
+            peaceBtn.querySelector('span').textContent = 'Terkirim';
+            peaceNote.classList.add('visible');
+            burstWarmGlow();
+            playSoftChime();
+          });
+
+          replayBtn.addEventListener('click', () => {
+            peaceAccepted = false;
+            isPlaying = true;
+            updatePlayPauseUI();
+            goToScene(0, -1);
+          });
+        }
+      }
+
+      async function goToScene(nextIndex, direction = 1) {
+        if (nextIndex < 0 || nextIndex >= scenes.length) return;
+        if (isTransitioning && nextIndex === currentIndex) return;
+        isTransitioning = true;
+
+        const travel = 42 * direction;
+        cameraImpulseY = -7.5 * direction;
+
+        // Exit current with accelerating directional motion blur
+        await animateMotion(380, t => {
+          const e = easeInCubic(t);
+          const velocity = 3 * t * t; // derivative of t^3
+          setCardTransform(-travel * e, 1 - e, velocity * 4.5);
+        });
+
+        currentIndex = nextIndex;
+        sceneElapsed = 0;
+        renderSceneMarkup(currentIndex);
+        updateSegmentProgress();
+        sceneCounter.textContent = `0${currentIndex + 1} / 0${scenes.length}`;
+
+        // Enter next with decelerating directional motion blur snapping into sharp focus
+        await animateMotion(680, t => {
+          const e = easeOutQuint(t);
+          const velocity = 5 * Math.pow(1 - t, 4); // derivative of easeOutQuint
+          setCardTransform(travel * (1 - e), Math.min(1, e * 1.15), velocity * 3.4);
+        });
+
+        setCardTransform(0, 1, 0);
+        isTransitioning = false;
+      }
+
+      function updatePlayPauseUI() {
+        playIcon.style.display = isPlaying ? 'none' : 'block';
+        pauseIcon.style.display = isPlaying ? 'block' : 'none';
+      }
+
+      function updateSegmentProgress() {
+        segmentFills.forEach((fill, idx) => {
+          if (idx < currentIndex) {
+            fill.style.width = '100%';
+          } else if (idx > currentIndex) {
+            fill.style.width = '0%';
+          } else {
+            const s = scenes[currentIndex];
+            if (!s) {
+              fill.style.width = '0%';
+            } else if (s.isFinal) {
+              fill.style.width = '100%';
+            } else {
+              const pct = Math.min(100, (sceneElapsed / s.duration) * 100);
+              fill.style.width = `${pct.toFixed(2)}%`;
+            }
+          }
+        });
+      }
+
+      // --- Main Animation Loop ---
+      function loop(now) {
+        const dt = now - lastFrameTime;
+        lastFrameTime = now;
+
+        updateAndDrawParticles(dt);
+
+        if (started && isPlaying && !isTransitioning && currentIndex >= 0) {
+          const s = scenes[currentIndex];
+          if (!s.isFinal) {
+            sceneElapsed += dt;
+            updateSegmentProgress();
+            if (sceneElapsed >= s.duration) {
+              goToScene(currentIndex + 1, 1);
+            }
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      // --- Controls & Interactions ---
+      playPauseBtn.addEventListener('click', () => {
+        if (!started) return;
+        if (currentIndex === scenes.length - 1 && !isPlaying) {
+          isPlaying = true;
+          updatePlayPauseUI();
+          goToScene(0, -1);
+          return;
+        }
+        isPlaying = !isPlaying;
+        updatePlayPauseUI();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (!started || currentIndex <= 0) return;
+        goToScene(currentIndex - 1, -1);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (!started || currentIndex >= scenes.length - 1) return;
+        goToScene(currentIndex + 1, 1);
+      });
+
+      soundToggle.addEventListener('click', () => {
+        setSound(!soundEnabled);
+      });
+
+      segmentBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!started) return;
+          const idx = Number(btn.dataset.index);
+          if (idx === currentIndex) {
+            sceneElapsed = 0;
+            updateSegmentProgress();
+            return;
+          }
+          goToScene(idx, idx > currentIndex ? 1 : -1);
+        });
+      });
+
+      // Subtle mouse/touch wind parallax on ambient snow
+      stage.addEventListener('pointermove', e => {
+        const normX = (e.clientX / Math.max(1, width)) - 0.5;
+        windTargetX = normX * 1.4;
+      });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', e => {
+        if (!started) {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            const startBtn = document.getElementById('startBtn');
+            if (startBtn) startBtn.click();
+          }
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          playPauseBtn.click();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          nextBtn.click();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          prevBtn.click();
+        } else if (e.key === 'm' || e.key === 'M') {
+          soundToggle.click();
+        }
+      });
+
+      // --- Init ---
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      renderCoverMarkup();
+      // Subtle entrance for cover card
+      animateMotion(720, t => {
+        const e = easeOutQuint(t);
+        const velocity = 5 * Math.pow(1 - t, 4);
+        setCardTransform(26 * (1 - e), e, velocity * 2.4);
+      }).then(() => setCardTransform(0, 1, 0));
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
